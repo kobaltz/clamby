@@ -1,7 +1,6 @@
 require 'bundler/setup'
 Bundler.setup
 
-require 'open-uri'
 require 'tempfile'
 
 require 'clamby' # and any other gems you need
@@ -12,19 +11,14 @@ RSpec.configure do |config|
     mocks.verify_partial_doubles = true
   end
 
-  def download(url)
-    file = URI.open(url)
-    file.is_a?(StringIO) ? to_tempfile(file) : file
-  end
-
-  # OpenURI returns either Tempfile or StringIO depending of the size of
-  # the response. We want to unify this and always return Tempfile.
-  def to_tempfile(io)
-    tempfile = Tempfile.new('tmp')
-    tempfile.binmode
-    ::OpenURI::Meta.init(tempfile, io)
-    tempfile << io.string
-    tempfile.rewind
-    tempfile
+  # The EICAR antivirus test file: a harmless, industry-standard string that
+  # every scanner detects. Built at runtime so no network access is needed and
+  # the repository itself never contains a "detectable" file.
+  def eicar_file
+    file = Tempfile.new('eicar')
+    file.binmode
+    file.write('X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*')
+    file.close
+    file
   end
 end

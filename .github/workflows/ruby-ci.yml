@@ -7,18 +7,18 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        ruby-version: ['2.6.10', '2.7.8', '3.0.6', '3.1.4', '3.2.2', '3.3.0']
+        ruby-version: ['3.3', '3.4', '4.0']
         gemfile: ['Gemfile']
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
 
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:
         ruby-version: ${{ matrix.ruby-version }}
-        bundler: 2.4.17
+        bundler-cache: true
 
     - name: Install dependencies
       run: |
@@ -29,12 +29,6 @@ jobs:
         sudo systemctl stop clamav-freshclam
         sudo pkill freshclam || true
         sudo freshclam
-
-    - name: Install Gems
-      run: |
-        gem install rake
-        gem install rspec
-        bundle install --jobs 4 --retry 3
 
     - name: Run tests
       run: bundle exec rspec

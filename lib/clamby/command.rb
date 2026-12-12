@@ -1,3 +1,5 @@
+require "shellwords"
+
 module Clamby
   # Interface with the system. Builds and runs the command.
   class Command

@@ -22,12 +22,7 @@ describe Clamby do
   end
 
   it "should scan file as dangerous" do
-    begin
-      file = download('https://secure.eicar.org/eicar.com')
-    rescue SocketError => error
-      pending("Skipped because reasons: #{error}")
-    end
-
+    file = eicar_file
     dangerous = file.path
     Clamby.configure({:error_file_virus => true})
     expect{Clamby.safe?(dangerous)}.to raise_exception(Clamby::VirusDetected)
