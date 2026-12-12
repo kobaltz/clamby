@@ -8,6 +8,7 @@ module Clamby
     :check => true,
     :daemonize => false,
     :config_file => nil,
+    :freshclam_config_file => nil,
     :error_clamscan_missing => true,
     :error_clamscan_client_error => false,
     :error_file_missing => true,
@@ -32,6 +33,7 @@ module Clamby
   end
 
   def self.configure(opts = {})
+    opts = opts.dup # never mutate (or trip over a frozen) caller's hash
     if opts.delete(:silence_output)
       warn ':silence_output config is deprecated. Use :output_level => "off" instead.'
       opts[:output_level] = 'off'

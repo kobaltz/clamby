@@ -1,0 +1,6 @@
+#!/bin/sh
+# Stand-in for clamscan/clamdscan/freshclam used by the tests. Records the name
+# it was invoked as, then its arguments, one per line in $CLAMBY_FAKE_LOG, and
+# exits with $CLAMBY_FAKE_EXIT.
+{ basename "$0"; for arg in "$@"; do printf '%s\n' "$arg"; done; } > "$CLAMBY_FAKE_LOG"
+exit "${CLAMBY_FAKE_EXIT:-0}"

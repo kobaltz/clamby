@@ -13,12 +13,16 @@ Gem::Specification.new do |spec|
   spec.homepage      = "https://github.com/kobaltz/clamby"
   spec.license       = "MIT"
 
-  spec.files         = `git ls-files -z`.split("\x0")
-  spec.executables   = spec.files.grep(%r{^bin/}) { |f| File.basename(f) }
-  spec.test_files    = spec.files.grep(%r{^(test|spec|features)/})
+  spec.metadata = {
+    "source_code_uri" => "https://github.com/kobaltz/clamby",
+    "changelog_uri" => "https://github.com/kobaltz/clamby/blob/master/CHANGELOG.md",
+    "rubygems_mfa_required" => "true",
+  }
+
+  # Ship only what is needed at runtime (no tests, CI config or logo image).
+  spec.files         = Dir["lib/**/*.rb", "README.md", "LICENSE.txt", "CHANGELOG.md"]
   spec.require_paths = ["lib"]
 
-  spec.add_development_dependency "bundler"
+  spec.add_development_dependency "minitest", ">= 5.20"
   spec.add_development_dependency "rake"
-  spec.add_development_dependency "rspec"
 end

@@ -93,6 +93,7 @@ Configuration is rather limited right now. You can exclude the check if `clamsca
       :check => false,
       :daemonize => false,
       :config_file => nil,
+      :freshclam_config_file => nil,
       :error_clamscan_missing => true,
       :error_clamscan_client_error => false,
       :error_file_missing => true,
@@ -111,7 +112,9 @@ Configuration is rather limited right now. You can exclude the check if `clamsca
 
 I highly recommend using the `daemonize` set to `true`. This will allow for clamscan to remain in memory and will not have to load for each virus scan. It will save several seconds per request.
 
-To specify a config file for clamdscan to use, you can set `config_file` with the relevant path. See [this page](https://linux.die.net/man/5/clamd.conf) for more information about the config file.
+To specify a config file for clamdscan to use, you can set `config_file` with the relevant path. See [this page](https://linux.die.net/man/5/clamd.conf) for more information about the config file. This file is only passed to `clamdscan`.
+
+`freshclam` uses a different config format, so `config_file` is never passed to it. To give `Clamby.update` its own config, set `freshclam_config_file` to the path of a `freshclam.conf`.
 
 #### Error suppression
 
@@ -186,6 +189,15 @@ You need to modify the crontab for the root user.
 This opens the root crontab file in a text editor. Add the following line
 
 `57 08 * * * sudo freshclam`
+
+# Running the tests
+
+The test suite uses Minitest. Install ClamAV, download its virus definitions once with `freshclam`, then run:
+
+```bash
+bundle install
+bundle exec rake test
+```
 
 # Contributors
 

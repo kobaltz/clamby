@@ -1,3 +1,16 @@
+# Unreleased
+ - Security: a relative filename that looks like an option (e.g. `--version`) was parsed by ClamAV as one, so an infected file could be reported as safe. Paths are now always passed as absolute paths.
+ - Security: ClamAV is now run without a shell, so config values (`datadir`, `config_file`, executable paths) can no longer inject shell commands.
+ - Fixed: exit statuses other than ClamAV's 1 (e.g. 127, executable not found) no longer raise `Clamby::VirusDetected`. They are treated as scan errors, and the file is still reported as a virus.
+ - Fixed: `Clamby.configure` no longer mutates the hash passed in, and no longer raises on a frozen hash.
+ - Fixed: `require "clamby"` outside Bundler/Rails crashed with `NameError: Shellwords`.
+ - `datadir` is now passed to clamscan as `--database=DIR` (equivalent to `-d DIR`).
+ - [#46](https://github.com/kobaltz/clamby/issues/46) `config_file` (clamd.conf) is no longer passed to `freshclam`, which made `Clamby.update` fail. New `freshclam_config_file` option for freshclam's own config.
+ - The packaged gem now contains only `lib/`, the README, LICENSE and CHANGELOG.
+ - Added `rubygems_mfa_required` and source/changelog URIs to the gemspec metadata.
+ - Replaced RSpec with Minitest. The tests no longer download EICAR from the internet.
+ - CI: Ruby 3.3, 3.4, 4.0; dropped the pinned Bundler 2.4.17.
+
 # v1.6.11
  - Updated the tests to pass in Ruby 3.x. This was an issue with rspec-mocks not being able to access the frozen $CHILD_STATUS object. The $CHILD_STATUS was extracted to a class method so that the method could be mocked in the tests with the expected results.
 
