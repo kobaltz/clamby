@@ -1,4 +1,7 @@
-# Unreleased
+# v1.7.1
+ - [abrom](https://github.com/kobaltz/clamby/commits?author=abrom) - [#41](https://github.com/kobaltz/clamby/issues/41) New opt-in `include_virus_type` option: `Clamby::VirusDetected#virus_type` gives the ClamAV signature name (e.g. `Eicar-Test-Signature`). Off by default; existing behavior is unchanged. `Clamby::VirusDetected#path` gives the scanned path.
+
+# v1.7.0
  - Security: a relative filename that looks like an option (e.g. `--version`) was parsed by ClamAV as one, so an infected file could be reported as safe. Paths are now always passed as absolute paths.
  - Security: ClamAV is now run without a shell, so config values (`datadir`, `config_file`, executable paths) can no longer inject shell commands.
  - Fixed: exit statuses other than ClamAV's 1 (e.g. 127, executable not found) no longer raise `Clamby::VirusDetected`. They are treated as scan errors, and the file is still reported as a virus.

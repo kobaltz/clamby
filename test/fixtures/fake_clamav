@@ -1,6 +1,7 @@
 #!/bin/sh
 # Stand-in for clamscan/clamdscan/freshclam used by the tests. Records the name
-# it was invoked as, then its arguments, one per line in $CLAMBY_FAKE_LOG, and
-# exits with $CLAMBY_FAKE_EXIT.
+# it was invoked as, then its arguments, one per line in $CLAMBY_FAKE_LOG,
+# prints $CLAMBY_FAKE_STDOUT (if set) and exits with $CLAMBY_FAKE_EXIT.
 { basename "$0"; for arg in "$@"; do printf '%s\n' "$arg"; done; } > "$CLAMBY_FAKE_LOG"
+if [ -n "${CLAMBY_FAKE_STDOUT:-}" ]; then printf '%s\n' "$CLAMBY_FAKE_STDOUT"; fi
 exit "${CLAMBY_FAKE_EXIT:-0}"

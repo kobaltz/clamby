@@ -1,3 +1,5 @@
+require "open3"
+
 module Clamby
   # Interface with the system. Builds and runs the command.
   class Command
@@ -5,6 +7,9 @@ module Clamby
 
     # Array containing the complete command line.
     attr_accessor :command
+
+    # Process::Status of the last #run_and_capture (nil if it could not start).
+    attr_reader :status
 
     # Returns the appropriate scan executable, based on clamd being used.
     def self.scan_executable
@@ -33,15 +38,27 @@ module Clamby
 
       args << "--database=#{Clamby.config[:datadir]}" if Clamby.config[:datadir]
 
-      new.run scan_executable, *args
+      runner = new
+      virus_type = nil
 
-      case self.scan_status
+      if Clamby.config[:include_virus_type]
+        # Opt-in: read clamscan's output to find the signature name. Open3 does
+        # not set $CHILD_STATUS, so the status comes from the runner instead.
+        output = runner.run_and_capture(scan_executable, *args)
+        virus_type = parse_virus_type(output)
+        status = runner.status && runner.status.exitstatus
+      else
+        runner.run scan_executable, *args
+        status = scan_status
+      end
+
+      case status
       when 0
         return false
       when 1
         return true unless Clamby.config[:error_file_virus]
 
-        raise Clamby::VirusDetected.new("VIRUS DETECTED on #{Time.now}: #{path}")
+        raise Clamby::VirusDetected.new("VIRUS DETECTED on #{Time.now}: #{path}", path: path, virus_type: virus_type)
       else
         # 2 is a ClamAV error; anything else (127 = executable not found,
         # nil = killed by a signal) means the scan did not run either.
@@ -78,15 +95,41 @@ module Clamby
     #   run('clamscan', file, '--verbose')
     #   run('clamscan', '-V')
     def run(executable, *args)
-      executable_full = executable_path(executable)
-      self.command = args | default_args(executable)
-      self.command = command.sort.unshift(executable_full)
+      executable_full = build_command(executable, args)
 
       # The [cmd, argv0] form guarantees no shell even when there are no args.
       system([executable_full, executable_full], *command.drop(1), system_options)
     end
 
+    # Like #run, but captures the output so it can be inspected, then echoes it
+    # (stdout unless output_level is 'off', like #run). Returns the standard
+    # output; the exit status is available from #status afterwards.
+    def run_and_capture(executable, *args)
+      executable_full = build_command(executable, args)
+
+      begin
+        # capture3 waits for both streams to close, so no output is lost.
+        out, err, @status = Open3.capture3([executable_full, executable_full], *command.drop(1))
+      rescue SystemCallError
+        # The executable could not be started (e.g. not found). #run returns
+        # nil in this case; a nil status is handled the same way by .scan.
+        @status = nil
+        return ''
+      end
+
+      $stdout.write(out) unless Clamby.config[:output_level] == 'off'
+      $stderr.write(err)
+      out
+    end
+
     private
+
+    # Sets #command (executable path, then sorted args) and returns the path.
+    def build_command(executable, args)
+      executable_full = executable_path(executable)
+      self.command = (args | default_args(executable)).sort.unshift(executable_full)
+      executable_full
+    end
 
     def default_args(executable)
       args = []
@@ -109,6 +152,13 @@ module Clamby
     def executable_path(executable)
       raise "`#{executable}` is not permitted" unless EXECUTABLES.include?(executable)
       Clamby.config[:"executable_path_#{executable}"]
+    end
+
+    # Signature name from a "<path>: <signature> FOUND" line of clamscan or
+    # clamdscan output, e.g. "Eicar-Test-Signature". Signature names have no
+    # spaces, and the path may contain ": ", so match from the end of the line.
+    def self.parse_virus_type(output)
+      output[/ (\S+) FOUND$/, 1]
     end
 
     def self.file_exists?(path)

@@ -101,6 +101,7 @@ Configuration is rather limited right now. You can exclude the check if `clamsca
       :fdpass => false,
       :stream => false,
       :reload => false,
+      :include_virus_type => false,
       :output_level => 'medium', # one of 'off', 'low', 'medium', 'high'
       :executable_path_clamscan => 'clamscan',
       :executable_path_clamdscan => 'clamdscan',
@@ -119,6 +120,23 @@ To specify a config file for clamdscan to use, you can set `config_file` with th
 #### Error suppression
 
 There has been added additional functionality where you can override exceptions. If you set the exceptions below to false, then there will not be a hard exception generated. Instead, it will post to your log that an error had occured. By default each one of these configuration options are set to true. You may want to set these to false in your production environment.
+
+#### Virus type
+
+Set `include_virus_type` to `true` to find out which virus was detected. `Clamby::VirusDetected` then carries the ClamAV signature name in `virus_type`. It is off by default, and nothing changes unless you enable it. It needs `error_file_virus` set to `true`, since the name is only available on the exception.
+
+```ruby
+Clamby.configure(error_file_virus: true, include_virus_type: true)
+
+begin
+  Clamby.safe?(path)
+rescue Clamby::VirusDetected => e
+  e.path        # => "/tmp/upload.zip"
+  e.virus_type  # => "Eicar-Test-Signature"
+end
+```
+
+When enabled, Clamby reads ClamAV's output before printing it, so the output appears when the scan finishes rather than as it runs. `e.path` is always set; `e.virus_type` is `nil` unless this option is on.
 
 #### Pass file descriptor permissions to clamd
 

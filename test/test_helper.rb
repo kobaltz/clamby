@@ -20,6 +20,7 @@ module Clamby
       Clamby.configure(Clamby::DEFAULT_CONFIG)
       ENV.delete('CLAMBY_FAKE_LOG')
       ENV.delete('CLAMBY_FAKE_EXIT')
+      ENV.delete('CLAMBY_FAKE_STDOUT')
       FileUtils.rm_rf(@fake_dir) if @fake_dir
     end
 
@@ -49,13 +50,14 @@ module Clamby
     end
 
     # Point each ClamAV executable at a symlink to test/fixtures/fake_clamav,
-    # which records the executable name and arguments, then exits with
-    # +exit_code+. Lets the tests check the exact command line and every exit
-    # status without mocks or a real scan.
-    def use_fake_clamav(exit_code: 0)
+    # which records the executable name and arguments, prints +stdout+ (if
+    # given) and exits with +exit_code+. Lets the tests check the exact command
+    # line, output and every exit status without mocks or a real scan.
+    def use_fake_clamav(exit_code: 0, stdout: nil)
       @fake_dir ||= Dir.mktmpdir('clamby')
       ENV['CLAMBY_FAKE_LOG'] = File.join(@fake_dir, 'calls')
       ENV['CLAMBY_FAKE_EXIT'] = exit_code.to_s
+      ENV['CLAMBY_FAKE_STDOUT'] = stdout
 
       paths = Clamby::Command::EXECUTABLES.to_h do |name|
         link = File.join(@fake_dir, name)

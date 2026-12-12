@@ -16,6 +16,7 @@ module Clamby
     :fdpass => false,
     :stream => false,
     :reload => false,
+    :include_virus_type => false,
     :output_level => 'medium',
     :datadir => nil,
     :executable_path_clamscan => 'clamscan',
