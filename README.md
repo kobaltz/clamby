@@ -9,7 +9,9 @@ If you have a file upload on your site and you do not scan the files for viruses
 
 # Usage
 
-[Drifting Ruby Screencast](https://www.driftingruby.com/episodes/antivirus-uploads-with-clamby?utm_source=github&utm_medium=social&utm_campaign=github)
+[Drifting Ruby Screencast #594](https://www.driftingruby.com/episodes/clamby-with-kamal)
+
+[Drifting Ruby Screencast #43](https://www.driftingruby.com/episodes/antivirus-uploads-with-clamby)
 
 Be sure to check the CHANGELOG as recent changes may affect functionality.
 
