@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        ruby-version: ['3.3', '3.4', '4.0']
+        ruby-version: ['3.3', '3.4', '4.0', '4.1']
         gemfile: ['Gemfile']
 
     steps:
